@@ -745,8 +745,9 @@ LINK_RULES = (
 	("bni.com", "", "BNI", None),
 	("bniindia.in", "", "BNI", None),
 	("instagram.com", "", "Other", "Instagram"),
-	("youtube.com", "", "Other", "YouTube"),
-	("youtu.be", "", "Other", "YouTube"),
+	# 2026-12-01: YouTube is its own platform in the list now
+	("youtube.com", "", "YouTube", None),
+	("youtu.be", "", "YouTube", None),
 	("twitter.com", "", "Other", "X (Twitter)"),
 	("x.com", "", "Other", "X (Twitter)"),
 	("wa.me", "", "Other", "WhatsApp"),

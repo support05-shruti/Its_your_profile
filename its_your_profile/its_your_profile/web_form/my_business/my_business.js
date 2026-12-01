@@ -379,7 +379,7 @@ frappe.ready(function () {
 	// Row" panel opened empty and out of place, so links could not be added or changed. Frappe's table
 	// stays on the page, hidden, and keeps the data: this editor edits the same row objects
 	// (field.df.data), so Save, add_links() and the LinkedIn check work exactly as before.
-	const PLATFORMS = ["LinkedIn", "Facebook", "Google Profile", "BNI", "Other"];
+	const PLATFORMS = ["LinkedIn", "Facebook", "YouTube", "Google Profile", "BNI", "Other"]; // 2026-12-01: YouTube added
 	const links_field = web_form.fields_dict.profile_links;
 	const link_rows = () => {
 		if (!links_field) return [];
@@ -393,7 +393,7 @@ frappe.ready(function () {
 		box.className = "iyp-links";
 		box.innerHTML = `
 			<div class="iyp-links-label">${__("Profile Links")}</div>
-			<p class="iyp-links-help">${__("LinkedIn, Facebook, Google Profile, BNI or any other page. LinkedIn is required.")}</p>
+			<p class="iyp-links-help">${__("LinkedIn, Facebook, YouTube, Google Profile, BNI or any other page. LinkedIn is required.")}</p>
 			<div class="iyp-links-list"></div>
 			<div class="iyp-links-actions">
 				<button type="button" class="iyp-links-add">＋ ${__("Add link")}</button>

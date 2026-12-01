@@ -15,3 +15,4 @@ its_your_profile.patches.enable_signup
 its_your_profile.patches.brand_emails_and_welcome
 its_your_profile.patches.set_iyp_ids
 its_your_profile.patches.mark_softworld_paid
+its_your_profile.patches.youtube_link_platform
