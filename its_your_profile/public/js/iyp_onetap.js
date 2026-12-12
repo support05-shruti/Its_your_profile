@@ -37,11 +37,14 @@
 	// 2026-12-12: switched off on the front page too (user's request). Everything below checks
 	// "if (pop)", so returning null here removes the pop-up and its name/email form everywhere.
 	// The business pages' own "View more" gate is separate and stays.
-	var POP_ENABLED = false;
+	// 2026-12-12 (later): back on, on every page EXCEPT the front page (user's request): business
+	// pages, the directory and the other public pages. Logged-in users and the login page never get
+	// it (no iyp-gsi-client meta there, see the top of this file).
+	var POP_ENABLED = true;
 	var pop = (function () {
 		if (!POP_ENABLED) return null;
 		if (!document.body) return null;
-		if (!/^\/(home\/?)?$/.test(location.pathname)) return null;
+		if (/^\/(home\/?)?$/.test(location.pathname)) return null; // not on the front page
 		var SHOW_SECONDS = 10;
 		var css = document.createElement("style");
 		css.textContent =
