@@ -34,7 +34,12 @@
 	// Google's own pop-up can't (not signed in to Google in this browser, incognito, paused by Google).
 	// Shown every time the home page is opened, also for returning visitors.
 	// 2026-11-25 (later): only on the website's front page, not on every page (user's request)
+	// 2026-12-12: switched off on the front page too (user's request). Everything below checks
+	// "if (pop)", so returning null here removes the pop-up and its name/email form everywhere.
+	// The business pages' own "View more" gate is separate and stays.
+	var POP_ENABLED = false;
 	var pop = (function () {
+		if (!POP_ENABLED) return null;
 		if (!document.body) return null;
 		if (!/^\/(home\/?)?$/.test(location.pathname)) return null;
 		var SHOW_SECONDS = 10;
