@@ -1,8 +1,7 @@
 """Page report email: the owner's dashboard in their inbox, like LinkedIn's page analytics (2026-11-23).
 
-- Paid businesses (Business Profile → Plan → Paid Plan, Paid Until not passed): every morning,
-  for yesterday.
-- Everyone else: every Monday morning, for the last 7 days.
+- Everyone (paid or not): every Monday morning, for the last 7 days. 2026-12-14: no more daily
+  email for paid businesses, and only ONE email per address even if it is on several pages.
 
 Same layout as the dashboard (/notifications): the three numbers with the change from the period
 before, "Views this week" (bar chart), "Who visited your page" (the activity feed), and "Page
@@ -30,29 +29,45 @@ def is_paid(doc) -> bool:
 
 
 def send_daily_reports():
-	"""Every morning: paid businesses, yesterday."""
-	queue_reports(paid=True, days=1)
+	"""CHANGE NOTE 2026-12-14: no daily email any more. Paid businesses also get only the Monday
+	weekly report (Milind sir got 4 emails on one Monday). Kept so the scheduler entry in hooks.py
+	still finds it."""
+	return
 
 
 def send_weekly_reports():
-	"""Monday morning: unpaid businesses, the last 7 days."""
-	queue_reports(paid=False, days=7)
+	"""Monday morning: every business (paid or not), the last 7 days, ONE email per address."""
+	queue_reports(days=7)
 
 
-def queue_reports(paid: bool, days: int):
+def queue_reports(days: int):
 	if not frappe.conf.get("iyp_page_report", 1):
 		return
-	if not frappe.db.has_column("Business Profile", "paid_plan"):
-		return  # before `bench migrate`
 	end = getdate(today())  # today 00:00, not included
 	start = add_days(end, -days)
-	for row in frappe.get_all(
-		"Business Profile",
-		filters={"published": 1, "route": ("is", "set")},
-		fields=["name", "paid_plan", "paid_until"],
-	):
-		if is_paid(row) != paid:
+	# CHANGE NOTE 2026-12-14: one email per person. When several pages report to the same address
+	# (e.g. staff typed the same email on more than one page), only one is sent: the paid page
+	# first, then the page with the most visits this week.
+	visits = dict(
+		frappe.db.sql(
+			"""select business_profile, count(*) from `tabProfile Visit`
+			where creation >= %s and creation < %s group by business_profile""",
+			(start, end),
+		)
+	)
+	fields = ["name", "owner", "email"]
+	if frappe.db.has_column("Business Profile", "paid_plan"):
+		fields += ["paid_plan", "paid_until"]
+	chosen = {}
+	for row in frappe.get_all("Business Profile", filters={"published": 1, "route": ("is", "set")}, fields=fields):
+		to = recipient(row)
+		if not to:
 			continue
+		rank = (is_paid(row), visits.get(row.name, 0))
+		key = to.strip().lower()
+		if key not in chosen or rank > chosen[key][0]:
+			chosen[key] = (rank, row)
+	for _rank, row in chosen.values():
 		frappe.enqueue(
 			"its_your_profile.page_report.send_report",
 			profile=row.name,
